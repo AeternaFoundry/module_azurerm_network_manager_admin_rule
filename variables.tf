@@ -61,10 +61,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.network_manager_admin_rules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.admin_rule_collection_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.network_manager_admin_rules : (
         contains(["Allow", "AlwaysAllow", "Deny"], v.action)
       )
     ])
-    error_message = "must be one of: Allow, AlwaysAllow, Deny"
+    error_message = "must be one of: \"Allow\", \"AlwaysAllow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -72,7 +80,7 @@ EOT
         contains(["Inbound", "Outbound"], v.direction)
       )
     ])
-    error_message = "must be one of: Inbound, Outbound"
+    error_message = "must be one of: \"Inbound\", \"Outbound\""
   }
   validation {
     condition = alltrue([
@@ -88,7 +96,7 @@ EOT
         contains(["Ah", "Any", "Esp", "Icmp", "Tcp", "Udp"], v.protocol)
       )
     ])
-    error_message = "must be one of: Ah, Any, Esp, Icmp, Tcp, Udp"
+    error_message = "must be one of: \"Ah\", \"Any\", \"Esp\", \"Icmp\", \"Tcp\", \"Udp\""
   }
   validation {
     condition = alltrue([
@@ -120,7 +128,7 @@ EOT
         v.destination == null || alltrue([for item in v.destination : (contains(["IPPrefix", "ServiceTag"], item.address_prefix_type))])
       )
     ])
-    error_message = "must be one of: IPPrefix, ServiceTag"
+    error_message = "must be one of: \"IPPrefix\", \"ServiceTag\""
   }
   validation {
     condition = alltrue([
@@ -144,8 +152,7 @@ EOT
         v.source == null || alltrue([for item in v.source : (contains(["IPPrefix", "ServiceTag"], item.address_prefix_type))])
       )
     ])
-    error_message = "must be one of: IPPrefix, ServiceTag"
+    error_message = "must be one of: \"IPPrefix\", \"ServiceTag\""
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
